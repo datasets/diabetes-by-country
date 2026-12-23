@@ -1,0 +1,357 @@
+{
+  "name": "diabetes-by-country",
+  "title": "Diabetes by Country since 1990",
+  "description": "About one in seven adults worldwide had diabetes in 2022, up from one in sixteen in 1990. In Pakistan it was one in four. Share of adults with diabetes, and share of them treated, for 199 countries and territories each year from 1990 to 2022.",
+  "keywords": [
+    "diabetes by country",
+    "diabetes rates by country",
+    "diabetes prevalence",
+    "diabetes statistics",
+    "diabetes in Pakistan",
+    "diabetes in India",
+    "global diabetes",
+    "diabetes treatment"
+  ],
+  "licenses": [
+    {
+      "name": "WHO-terms",
+      "title": "WHO data terms: free to use for public health purposes with credit; not an open licence",
+      "path": "https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions"
+    }
+  ],
+  "sources": [
+    {
+      "title": "World Health Organization, Global Health Observatory: Prevalence of diabetes",
+      "path": "https://www.who.int/data/gho/data/indicators/indicator-details/GHO/prevalence-of-diabetes-age-standardized"
+    },
+    {
+      "title": "NCD Risk Factor Collaboration, Worldwide trends in diabetes prevalence and treatment from 1990 to 2022, Lancet 2024",
+      "path": "https://doi.org/10.1016/S0140-6736(24)02317-1"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "diabetes": {
+          "key": [
+            "year",
+            "area",
+            "sex"
+          ],
+          "dateField": "year",
+          "minRows": 19000
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "diabetes",
+      "path": "data/diabetes.csv",
+      "title": "Adults with diabetes each year, by country and sex",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year",
+          "area",
+          "sex"
+        ],
+        "fields": [
+          {
+            "name": "year",
+            "type": "integer",
+            "description": "Year."
+          },
+          {
+            "name": "area",
+            "type": "string",
+            "description": "Country or territory, the world, or a World Bank income group."
+          },
+          {
+            "name": "country_code",
+            "type": "string",
+            "description": "Three-letter country code. Blank for the world and income groups."
+          },
+          {
+            "name": "area_type",
+            "type": "string",
+            "description": "country, or group for the world and income groups.",
+            "constraints": {
+              "enum": [
+                "country",
+                "group"
+              ]
+            }
+          },
+          {
+            "name": "sex",
+            "type": "string",
+            "description": "all, women or men.",
+            "constraints": {
+              "enum": [
+                "all",
+                "women",
+                "men"
+              ]
+            }
+          },
+          {
+            "name": "diabetes_percent",
+            "type": "number",
+            "description": "Percentage of adults (18 and over) with diabetes, found or not found by a doctor."
+          },
+          {
+            "name": "diabetes_percent_low",
+            "type": "number",
+            "description": "Lower end of the range WHO gives for diabetes_percent."
+          },
+          {
+            "name": "diabetes_percent_high",
+            "type": "number",
+            "description": "Upper end of the range WHO gives for diabetes_percent."
+          },
+          {
+            "name": "diabetes_percent_age_adjusted",
+            "type": "number",
+            "description": "The same percentage worked out as if every country had the same mix of ages. Use it to compare countries, or years far apart."
+          },
+          {
+            "name": "diabetes_percent_age_adjusted_low",
+            "type": "number",
+            "description": "Lower end of the range WHO gives for diabetes_percent_age_adjusted."
+          },
+          {
+            "name": "diabetes_percent_age_adjusted_high",
+            "type": "number",
+            "description": "Upper end of the range WHO gives for diabetes_percent_age_adjusted."
+          },
+          {
+            "name": "treated_percent",
+            "type": "number",
+            "description": "Of adults aged 30 and over with diabetes, the percentage taking medicine for it."
+          },
+          {
+            "name": "treated_percent_low",
+            "type": "number",
+            "description": "Lower end of the range WHO gives for treated_percent."
+          },
+          {
+            "name": "treated_percent_high",
+            "type": "number",
+            "description": "Upper end of the range WHO gives for treated_percent."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "world-and-countries",
+      "title": "One in seven adults worldwide had diabetes in 2022, up from one in sixteen in 1990",
+      "description": "Percentage of adults with diabetes. In Pakistan it went from 9% to 26%. In France it is where it was, at about 5%.",
+      "resources": [
+        "diabetes"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 330,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "filter": "datum.sex == 'all' && indexof(['Pakistan','United States','World','France'], datum.area) >= 0"
+          },
+          {
+            "calculate": "toNumber(datum.diabetes_percent)",
+            "as": "v"
+          }
+        ],
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickCount": 7,
+              "grid": false
+            },
+            "scale": {
+              "domainMin": 1990,
+              "nice": false
+            }
+          },
+          "y": {
+            "field": "v",
+            "type": "quantitative",
+            "axis": {
+              "title": "Adults with diabetes, %",
+              "tickCount": 6
+            },
+            "scale": {
+              "domain": [
+                0,
+                30
+              ]
+            }
+          },
+          "color": {
+            "field": "area",
+            "type": "nominal",
+            "title": null,
+            "scale": {
+              "domain": [
+                "World",
+                "Pakistan",
+                "United States",
+                "France"
+              ],
+              "range": [
+                "#111827",
+                "#b45309",
+                "#8b929d",
+                "#60a5fa"
+              ]
+            },
+            "legend": {
+              "orient": "top",
+              "symbolType": "stroke",
+              "symbolStrokeWidth": 3
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "line",
+              "strokeWidth": 2.5
+            },
+            "encoding": {
+              "tooltip": [
+                {
+                  "field": "area",
+                  "title": "Place"
+                },
+                {
+                  "field": "yr",
+                  "title": "Year",
+                  "format": "d"
+                },
+                {
+                  "field": "v",
+                  "title": "Adults with diabetes, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "countries-2022",
+      "title": "26% of adults in Pakistan and Egypt had diabetes in 2022, against 4% in Denmark",
+      "description": "Percentage of adults with diabetes in 2022, in 14 selected countries and the world.",
+      "resources": [
+        "diabetes"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 410,
+        "transform": [
+          {
+            "calculate": "isDate(datum.year) ? utcyear(datum.year) : toNumber(datum.year)",
+            "as": "yr"
+          },
+          {
+            "filter": "datum.yr == 2022 && datum.sex == 'all' && indexof(['Pakistan', 'Egypt', 'India', 'Mexico', 'United States', 'World', 'Brazil', 'China', 'Indonesia', 'United Kingdom', 'Japan', 'Germany', 'Nigeria', 'France', 'Denmark'], datum.area) >= 0"
+          },
+          {
+            "calculate": "toNumber(datum.diabetes_percent)",
+            "as": "v"
+          }
+        ],
+        "encoding": {
+          "y": {
+            "field": "area",
+            "type": "nominal",
+            "sort": {
+              "field": "v",
+              "op": "max",
+              "order": "descending"
+            },
+            "axis": {
+              "title": null,
+              "labelLimit": 200
+            }
+          },
+          "x": {
+            "field": "v",
+            "type": "quantitative",
+            "axis": {
+              "title": "Adults with diabetes, %",
+              "tickCount": 6
+            },
+            "scale": {
+              "domain": [
+                0,
+                30
+              ]
+            }
+          }
+        },
+        "layer": [
+          {
+            "mark": {
+              "type": "bar"
+            },
+            "encoding": {
+              "color": {
+                "condition": {
+                  "test": "datum.area == 'World'",
+                  "value": "#111827"
+                },
+                "value": "#8b929d"
+              },
+              "tooltip": [
+                {
+                  "field": "area",
+                  "title": "Place"
+                },
+                {
+                  "field": "v",
+                  "title": "Adults with diabetes, %",
+                  "format": ".1f"
+                }
+              ]
+            }
+          },
+          {
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dx": 5,
+              "fontSize": 12,
+              "color": "#111827"
+            },
+            "encoding": {
+              "text": {
+                "field": "v",
+                "format": ".0f"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
