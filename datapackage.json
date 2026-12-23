@@ -108,12 +108,12 @@
           {
             "name": "diabetes_percent_low",
             "type": "number",
-            "description": "Lower end of the range WHO gives for diabetes_percent."
+            "description": "Lower end of the 95% range WHO gives for diabetes_percent."
           },
           {
             "name": "diabetes_percent_high",
             "type": "number",
-            "description": "Upper end of the range WHO gives for diabetes_percent."
+            "description": "Upper end of the 95% range WHO gives for diabetes_percent."
           },
           {
             "name": "diabetes_percent_age_adjusted",
@@ -123,12 +123,12 @@
           {
             "name": "diabetes_percent_age_adjusted_low",
             "type": "number",
-            "description": "Lower end of the range WHO gives for diabetes_percent_age_adjusted."
+            "description": "Lower end of the 95% range WHO gives for diabetes_percent_age_adjusted."
           },
           {
             "name": "diabetes_percent_age_adjusted_high",
             "type": "number",
-            "description": "Upper end of the range WHO gives for diabetes_percent_age_adjusted."
+            "description": "Upper end of the 95% range WHO gives for diabetes_percent_age_adjusted."
           },
           {
             "name": "treated_percent",
@@ -138,12 +138,12 @@
           {
             "name": "treated_percent_low",
             "type": "number",
-            "description": "Lower end of the range WHO gives for treated_percent."
+            "description": "Lower end of the 95% range WHO gives for treated_percent."
           },
           {
             "name": "treated_percent_high",
             "type": "number",
-            "description": "Upper end of the range WHO gives for treated_percent."
+            "description": "Upper end of the 95% range WHO gives for treated_percent."
           }
         ]
       }
@@ -153,7 +153,7 @@
     {
       "name": "world-and-countries",
       "title": "One in seven adults worldwide had diabetes in 2022, up from one in sixteen in 1990",
-      "description": "Percentage of adults with diabetes. In Pakistan it went from 9% to 26%. In France it is where it was, at about 5%.",
+      "description": "Percentage of adults with diabetes. In Pakistan it went from 9% to 26%, and in China from 4% to 13%.",
       "resources": [
         "diabetes"
       ],
@@ -167,11 +167,15 @@
             "as": "yr"
           },
           {
-            "filter": "datum.sex == 'all' && indexof(['Pakistan','United States','World','France'], datum.area) >= 0"
+            "filter": "datum.sex == 'all' && indexof(['Pakistan','United States of America','World','China'], datum.area) >= 0"
           },
           {
             "calculate": "toNumber(datum.diabetes_percent)",
             "as": "v"
+          },
+          {
+            "calculate": "datum.area == 'United States of America' ? 'United States' : datum.area",
+            "as": "what"
           }
         ],
         "encoding": {
@@ -204,7 +208,7 @@
             }
           },
           "color": {
-            "field": "area",
+            "field": "what",
             "type": "nominal",
             "title": null,
             "scale": {
@@ -212,7 +216,7 @@
                 "World",
                 "Pakistan",
                 "United States",
-                "France"
+                "China"
               ],
               "range": [
                 "#111827",
@@ -258,8 +262,8 @@
     },
     {
       "name": "countries-2022",
-      "title": "26% of adults in Pakistan and Egypt had diabetes in 2022, against 4% in Denmark",
-      "description": "Percentage of adults with diabetes in 2022, in 14 selected countries and the world.",
+      "title": "26% of adults in Pakistan and Egypt had diabetes in 2022; the world average was 15%",
+      "description": "Percentage of adults with diabetes in 2022, in 13 selected countries and the world.",
       "resources": [
         "diabetes"
       ],
@@ -273,16 +277,20 @@
             "as": "yr"
           },
           {
-            "filter": "datum.yr == 2022 && datum.sex == 'all' && indexof(['Pakistan', 'Egypt', 'India', 'Mexico', 'United States', 'World', 'Brazil', 'China', 'Indonesia', 'United Kingdom', 'Japan', 'Germany', 'Nigeria', 'France', 'Denmark'], datum.area) >= 0"
+            "filter": "datum.yr == 2022 && datum.sex == 'all' && indexof(['Pakistan', 'Egypt', 'India', 'Mexico', 'United States of America', 'World', 'Brazil', 'China', 'Indonesia', 'United Kingdom of Great Britain and Northern Ireland', 'Japan', 'Germany', 'Nigeria', 'Kenya'], datum.area) >= 0"
           },
           {
             "calculate": "toNumber(datum.diabetes_percent)",
             "as": "v"
+          },
+          {
+            "calculate": "datum.area == 'United States of America' ? 'United States' : (indexof(datum.area, 'United Kingdom') == 0 ? 'United Kingdom' : datum.area)",
+            "as": "what"
           }
         ],
         "encoding": {
           "y": {
-            "field": "area",
+            "field": "what",
             "type": "nominal",
             "sort": {
               "field": "v",
@@ -346,7 +354,7 @@
             "encoding": {
               "text": {
                 "field": "v",
-                "format": ".0f"
+                "format": ".1f"
               }
             }
           }

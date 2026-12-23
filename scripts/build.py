@@ -16,15 +16,6 @@ SERIES = [('NCD_DIABETES_PREVALENCE_CRUDE', 'AGEGROUP_YEARS18-PLUS', 'diabetes_p
 SEX = {'SEX_BTSX': 'all', 'SEX_FMLE': 'women', 'SEX_MLE': 'men'}
 GROUPS = {'GLOBAL': 'World', 'WB_LI': 'Low-income countries', 'WB_LMI': 'Lower-middle-income countries',
           'WB_UMI': 'Upper-middle-income countries', 'WB_HI': 'High-income countries'}
-NAMES = {
-    'Bolivia (Plurinational State of)': 'Bolivia', 'Brunei Darussalam': 'Brunei', 'Congo': 'Congo (Brazzaville)',
-    "Democratic People's Republic of Korea": 'North Korea', 'Republic of Korea': 'South Korea', 'Iran (Islamic Republic of)': 'Iran',
-    "Lao People's Democratic Republic": 'Laos', 'Micronesia (Federated States of)': 'Micronesia', 'Naoero': 'Nauru',
-    'Netherlands (Kingdom of the)': 'Netherlands', 'Republic of Moldova': 'Moldova', 'Russian Federation': 'Russia',
-    'Syrian Arab Republic': 'Syria', 'Türkiye': 'Turkey', 'United Republic of Tanzania': 'Tanzania', 'Viet Nam': 'Vietnam',
-    'United Kingdom of Great Britain and Northern Ireland': 'United Kingdom', 'United States of America': 'United States',
-    'Venezuela (Bolivarian Republic of)': 'Venezuela', 'occupied Palestinian territory, including east Jerusalem': 'Palestinian territories',
-}
 
 
 def get(path):
@@ -45,7 +36,7 @@ def main():
             if r['Dim2'] != age or r['SpatialDimType'] == 'REGION':
                 continue
             assert (r['SpatialDimType'] == 'COUNTRY') == (place not in GROUPS), r
-            area = GROUPS.get(place) or NAMES.get(titles[place], titles[place])
+            area = GROUPS.get(place) or titles[place]
             k = (place in GROUPS, area, SEX[r['Dim1']], r['TimeDim'], '' if place in GROUPS else place)
             row = rows.setdefault(k, {})
             assert col not in row and 0 < r['Low'] <= r['NumericValue'] <= r['High'] < 100, r

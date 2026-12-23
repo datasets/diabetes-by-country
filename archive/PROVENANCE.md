@@ -7,4 +7,4 @@
   - https://ghoapi.azureedge.net/api/DIMENSION/COUNTRY/DimensionValues (country names)
 - WHO's estimates come from the NCD Risk Factor Collaboration, "Worldwide trends in diabetes prevalence and treatment from 1990 to 2022", Lancet 2024, https://doi.org/10.1016/S0140-6736(24)02317-1
 - `scripts/build.py` reads the API directly, so no copy is kept here.
-- Terms: https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions, read 23 December 2026. Not an open licence.
+- Terms: https://www.who.int/about/policies/publishing/data-policy/terms-and-conditions, read 23 December 2026. Not an open licence. The key grant is to "use, reproduce, extract, download, copy, distribute, display" the data "for public health purposes", with attribution. Other alterations need WHO's written authorization, and use to promote a commercial enterprise is barred. Country names are kept as WHO writes them; figures are rounded to one decimal place.
